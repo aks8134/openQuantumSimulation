@@ -1,0 +1,14 @@
+{
+  "paths": 1024,
+  "PUBs": 13327,
+  "scope": "Offline transport benchmark: two native paths repeated, not a newly sampled hardware ensemble",
+  "source_preview_sha256": "58abfee293945f8451d177cdf0c45e57e8bb7dd2eb5528e8138b00ccf30032b5",
+  "cache_compressed_MiB": 157.0727777481079,
+  "write_seconds": 87.42452099407092,
+  "load_seconds": 26.05842504091561,
+  "peak_process_RSS_MiB": 5373.91796875,
+  "projected_encoded_tuple_MiB": 119.57155323028564,
+  "no_hardware_jobs_submitted": true,
+  "benchmark_sha256": "679a1f3c524efed5b37d3f52e0e44387b20082cdcf76ec0ab48bc24555f66a1b",
+  "sha256": "61a4d5e5d7befdab8dd783e55e3db4350cdadd0a50f0a4bdf62cfbedab4c0bb5"
+}

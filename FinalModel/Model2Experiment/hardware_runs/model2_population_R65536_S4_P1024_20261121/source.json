@@ -1,0 +1,139 @@
+{
+  "configuration": {
+    "physics": {
+      "N": 10,
+      "J": 1.0,
+      "gamma": 1.0,
+      "prefactor": 0.5,
+      "p_left": 0.25,
+      "p_right": 0.25,
+      "preparation": "half_mixed"
+    },
+    "schedule": {
+      "mode": "saved",
+      "input": "FinalModel/Experiment2/inputs/schedules.json",
+      "family": "warped_cosine"
+    },
+    "sampling": {
+      "trajectories": 65536,
+      "shots": 4,
+      "trajectory_seed": 29,
+      "reference_engine": "auto"
+    },
+    "mitigation": {
+      "randomizations": 4,
+      "fold_factors": [
+        1.0,
+        1.25,
+        1.5
+      ],
+      "control_shots": 2048,
+      "seed": 29
+    },
+    "hardware": {
+      "backend": "ibm_phoenix",
+      "physical_path": [
+        106,
+        116,
+        115,
+        114,
+        113,
+        112,
+        111,
+        101,
+        91,
+        81,
+        80,
+        90
+      ],
+      "paths_per_job": 1024,
+      "execution_mode": "batch",
+      "jobs_per_batch": 2,
+      "batch_max_time": 28800,
+      "optimization_level": 3,
+      "transpiler_seed": 11,
+      "max_execution_time": 300,
+      "max_total_shots": 6000000,
+      "retain_native_qpy": false,
+      "saved_target": "FinalModel/Experiment1/phoenix_targets/ibm_phoenix"
+    },
+    "analysis": {
+      "bootstrap": 2000,
+      "seed": 29,
+      "minimum_calibration_contrast": 0.5,
+      "statistical_tolerance": 0.004,
+      "target_tolerance": 0.02
+    }
+  },
+  "case": {
+    "id": "model2_N10_warped_cosine",
+    "model": "model2",
+    "N": 10,
+    "family": "warped_cosine",
+    "physics": {
+      "J": 1.0,
+      "gamma": 1.0,
+      "prefactor": 0.5,
+      "p_left": 0.25,
+      "p_right": 0.25,
+      "preparation": "half_mixed"
+    },
+    "steps": 23,
+    "physical_time": 31.836842105263166,
+    "schedule_sha256": "cbe5b4615bb213ad052170c810d4d9a12d7c67dcc00e2c8a45f910c9cfd8fb73",
+    "source_checkpoint_sha256": "ad0a1c493692f1059817ed18068b3a710b1fe5293d88a9bc7e293ab72c799df9",
+    "mean_validation": {
+      "maximum_forward_error": 0.015583762804753598,
+      "forward_duration": 11.073684210526316,
+      "tolerance": 0.016
+    },
+    "constant_dt": 1.3842105263157896
+  },
+  "protocol": "Model3/Experiment5/manuscript-mitigation; Model 2 populations only",
+  "reference_engine": "cpp",
+  "measurement_scope": "Final preparation time only; all populations from one Z setting",
+  "physical_sha256": "4fc41e8fe40c9a5e94c0b8ff24afa24e56be7956313796a43ab0d6587e22c827",
+  "trajectory_rng_seed": 5747752627786783299,
+  "paths_sha256": "497affd434e521e21e64ea3cf64fd844a5f2006ed93d36be4da826738a000747",
+  "versions": {
+    "python": [
+      3,
+      12,
+      9
+    ],
+    "qiskit": "2.5.2",
+    "qiskit-ibm-runtime": "0.49.0",
+    "numpy": "2.5.3"
+  },
+  "code": {
+    "FinalModel/Model2Experiment/model.py": "2a59bc45b8220159f272ea269ad70e45fb5e4d9dda4b9ba292f8dc55ff1c449d",
+    "FinalModel/Model2Experiment/circuits.py": "bffc526fbc040e6272ab6dccca1cd6a785041c4e0d3899303c29549f295e8f95",
+    "FinalModel/Model2Experiment/run.py": "e9cf2df153e9d98a0e436a743be1ba111854d62ca0170d41194491ad5e405a8d",
+    "FinalModel/Model3Experiment/portable.py": "58002f58887c789e745d04c87700f53bee22ff3532ecf80f17d24bf2e4ea076b",
+    "Model3/Experiment5/mitigation.py": "007a0d55d4b339471ce49b0e3f01ef3b61dc881ce529342ceb4c1ac44daa6546",
+    "FinalModel/Experiment3/readout.py": "0b0bfdc46c0322ab27be7ca6195171affab3c2dfee8a4288e125925246533df2",
+    "FinalModel/Model2Experiment/analysis.py": "65a65db28f42439a2c8448b5fd516b9668d9c89ca93263aaa9725964b8ea51e4",
+    "FinalModel/Experiment1/phoenix_resources.py": "c78c5ac4fb2dd3ac7e48de0719af6dc3ca83f601a4a1139283c13a934f2d486f",
+    "FinalModel/Experiment1/study.py": "9e27f21b18e2e9fcc848f3d46341c69193db3460eb841410e03499d79c131d8b",
+    "FinalModel/Experiment2/sampling.py": "ebad85a42c030ea63a25f75b2b5882345b92c963ce0625ba1b7e2e5eda77b6e9",
+    "library/reservoir_scaling.py": "dde2d2938037c6c2de849f4d2fbaf850127ecc41bff2592ff9415054d72c1b75",
+    "Model3/Experiment5/circuit_depth.py": "17788fa370ddaf1f80e1148509203e484c522e3825f1554d65604655d6c27303",
+    "Model3/Experiment5/analyze_hardware.py": "0fca33eac1ef81edc19f05d0a3092066034df363b84e696ae1f5da90ac8854ce",
+    "Model3/Experiment5/run_hardware.py": "8d3b5b58a17fcc555a0dc01c114ca301f41b77a896254e6a5ac1359ac70ff19c",
+    "FinalModel/Model2Experiment/packing.py": "679a1f3c524efed5b37d3f52e0e44387b20082cdcf76ec0ab48bc24555f66a1b"
+  },
+  "maximum_mean_output_error": 0.015583762804753654,
+  "maximum_selected_path_output_error": 0.01583378137180655,
+  "packing_provenance": {
+    "parent_source_sha256": "7ebf2b9d463bcc7a88ddc68e0d491cce01e3ac84d544e8c4a5c9b16b512c3a1c",
+    "parent_run": "FinalModel/Model2Experiment/hardware_runs/model2_population_R65536_S4_P192_20261121",
+    "parent_paths_sha256": "497affd434e521e21e64ea3cf64fd844a5f2006ed93d36be4da826738a000747",
+    "created_utc": "2026-11-21T23:32:58.764725+00:00",
+    "changes": [
+      "hardware.paths_per_job",
+      "hardware.jobs_per_batch"
+    ],
+    "description": "Exact trajectory archive bytes, physics, step sequence, per-path mitigation seeds and shot budgets retained"
+  },
+  "sha256": "076ec07ecc2bfd1a2e39f8e1b89992d74d76855e3852e48c2b4e1e8eca2b171b"
+}

@@ -1,0 +1,12 @@
+{
+  "source_sha256": "076ec07ecc2bfd1a2e39f8e1b89992d74d76855e3852e48c2b4e1e8eca2b171b",
+  "jobs": 64,
+  "runtime_batches": 32,
+  "paths": 65536,
+  "Z_only": true,
+  "isolated_bundle_check": "passed",
+  "bundle_sha256": "b44529d06ac6aa013a1b9cd90e703f629f03670dd2a7de61fb2b54a7d1acba7f",
+  "bundle_bytes": 5943416,
+  "no_hardware_jobs_submitted": true,
+  "sha256": "41ffcf4274464a6b31add6f821feefc02ef09c812167e3a8504d805626bd9d28"
+}

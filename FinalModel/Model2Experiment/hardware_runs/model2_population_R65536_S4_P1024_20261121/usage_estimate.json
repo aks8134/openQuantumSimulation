@@ -1,0 +1,62 @@
+{
+  "scope": "Final-time Model 2 populations; unchanged 23 steps, R65536, S4 and mitigation; optimized job packing",
+  "source_sha256": "076ec07ecc2bfd1a2e39f8e1b89992d74d76855e3852e48c2b4e1e8eca2b171b",
+  "packing_comparison_sha256": "a4a10b407cab4868dde0b5fbd165c421ad4e0dfb3c8951a47e5883ffaf3dd8cf",
+  "frozen_paths_sha256": "497affd434e521e21e64ea3cf64fd844a5f2006ed93d36be4da826738a000747",
+  "jobs": 64,
+  "jobs_per_runtime_batch": 2,
+  "runtime_batches": 32,
+  "workload": {
+    "paths": 65536,
+    "shots_per_path_basis_factor": 4,
+    "bases": [
+      "z"
+    ],
+    "jobs": 64,
+    "evolution_circuits": 851968,
+    "control_circuits": 960,
+    "evolution_shots": 1048576,
+    "control_shots": 786432,
+    "total_circuits": 852928,
+    "total_shots": 1835008,
+    "runtime_batches": 32
+  },
+  "baseline_RUs_one_subjob": 10.181787648,
+  "adjusted_RUs_one_subjob": 11.042421054797188,
+  "adjusted_RUs_two_subjobs": 13.35607811889123,
+  "suggested_planning_allowance_RUs": 15,
+  "baseline_inputs": {
+    "scope": "Final-time populations only; R65536 S4; all raw, twirled/folded arms and job-local controls",
+    "source_sha256": "7ebf2b9d463bcc7a88ddc68e0d491cce01e3ac84d544e8c4a5c9b16b512c3a1c",
+    "usage_unit": "resource_units",
+    "QPU_seconds_per_RU": 60,
+    "assumed_rep_delay_seconds": 0.00025,
+    "snapshot_initial_reset_seconds": 4e-07,
+    "assumed_subjobs_per_job": 1,
+    "overhead_seconds_per_subjob": 2,
+    "preview_paths": 2,
+    "shot_weighted_evolution_seconds_per_path": 0.00032577999999999915,
+    "shot_weighted_control_seconds_per_job": 0.0323584,
+    "baseline_RUs_by_component": {
+      "evolution_shots": 4.731895808,
+      "control_shots": 17.72285952,
+      "job_overhead": 11.4
+    },
+    "baseline_RUs": 33.854755328,
+    "historical_model3_successful_jobs": 86,
+    "historical_model3_actual_RUs": 25.212716,
+    "historical_model3_same_local_model_RUs": 23.247666346666666,
+    "empirical_ratio": 1.0845267487940824,
+    "ratio_adjusted_model2_RUs": 36.71638772709498,
+    "suggested_budget_RUs": 45,
+    "live_backend_lookup": "Configured account returned QiskitBackendNotFoundError for ibm_phoenix; no claim of global unavailability. Saved target used; rep_delay not live-verified.",
+    "limitations": "Planning estimates, not a service quote or confidence interval. Changed calibration, repetition delay, controller timing, sub-job splitting or replacements can change usage.",
+    "sources": [
+      "https://quantum.cloud.ibm.com/docs/en/ibm-quantum-platform/plans-overview",
+      "https://quantum.cloud.ibm.com/docs/en/ibm-quantum-compute/estimate-job-run-time"
+    ],
+    "sha256": "564e5be3046dff006898a191cf40026591ea5d5f4e02b6bd7c7589569386228c"
+  },
+  "limitations": "Saved-target local estimates with assumed rep_delay and sub-job overhead; Model3 ratio is not a universal calibration. Live acceptance and billing are not verified; no IBM jobs submitted.",
+  "sha256": "0d3989a0f8cffaa3f6a5efdb51e425b4e85094d819e3f071fba23129247ca1c7"
+}

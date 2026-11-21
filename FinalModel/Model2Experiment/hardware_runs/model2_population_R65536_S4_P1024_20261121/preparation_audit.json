@@ -1,0 +1,32 @@
+{
+  "source_sha256": "076ec07ecc2bfd1a2e39f8e1b89992d74d76855e3852e48c2b4e1e8eca2b171b",
+  "aer_context_sha256": "e18b6d82b05d121a56e961825b111569b58bb987cd04d86161809ca4189fc271",
+  "aer_independent_audit_sha256": "85e638c731b27fb1acd60a2d8ffc3725ce9d2e73dbe76def996a336f6d0c2770",
+  "aer_batch_receipts_sha256": "9ea89104d073302a629afb7dbbd8fbfce6755bfaf0f214930c9ba67b8662cd76",
+  "checked_paths": 65536,
+  "checked_branch_choices": 1507328,
+  "every_branch_identical": true,
+  "maximum_path_population_disagreement": 8.881784197001252e-16,
+  "physical_sha256": "4fc41e8fe40c9a5e94c0b8ff24afa24e56be7956313796a43ab0d6587e22c827",
+  "jobs": 64,
+  "maximum_pubs_per_job": 13327,
+  "every_record_uses_Z": true,
+  "workload": {
+    "paths": 65536,
+    "shots_per_path_basis_factor": 4,
+    "bases": [
+      "z"
+    ],
+    "jobs": 64,
+    "evolution_circuits": 851968,
+    "control_circuits": 960,
+    "evolution_shots": 1048576,
+    "control_shots": 786432,
+    "total_circuits": 852928,
+    "total_shots": 1835008,
+    "runtime_batches": 32
+  },
+  "no_hardware_jobs_submitted": true,
+  "validator_sha256": "192f915c1cce93f08afbfb980eee62c02f98e3195ed1523729b74e7014669aa3",
+  "sha256": "1282e320e02d80e80cf007e3bce9184c481ddf2638e76eae89b41265256d7ab2"
+}
