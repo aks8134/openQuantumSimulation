@@ -11,7 +11,7 @@ from unittest.mock import Mock,patch
 import numpy as np
 from qiskit.providers.fake_provider import GenericBackendV2
 from qiskit.quantum_info import DensityMatrix,Kraus
-from FinalModel.Model2Experiment import model,circuits,analysis,run,packing
+from FinalModel.Model2Experiment import model,circuits,analysis,run,packing,submit_remaining
 
 
 def config():
@@ -221,6 +221,114 @@ class Model2HardwareTests(unittest.TestCase):
                 new=Path(tmp)/'refused'
                 with self.assertRaisesRegex(ValueError,'wholly unsubmitted'):packing.repack(old,new)
                 self.assertFalse(new.exists())
+
+    def test_submit_remaining_keeps_existing_jobs_and_submits_four_then_one(self):
+        cfg=config();cfg['sampling']['trajectories']=18;b=backend();cfg['hardware']['backend']=b.name
+        events=[];remotes=[];jobs={};selected=iter(range(4,9))
+        for i in range(2):
+            remote=Mock();remote.session_id=f'new-group-{i}'
+            remote.close.side_effect=lambda i=i:events.append(f'close-{i}')
+            remotes.append(remote)
+        def factory(**kwargs):
+            index=next(selected);job=Mock();job.job_id.return_value=f'new-job-{index}'
+            job.result.side_effect=AssertionError('submission must not wait for results')
+            sampler=Mock()
+            def submit(*args,**kw):
+                events.append(f'submit-{index}');return job
+            sampler.run.side_effect=submit;jobs[index]=job;return sampler
+        service=Mock();service.job.side_effect=AssertionError('existing jobs must not be queried')
+        with tempfile.TemporaryDirectory() as tmp,contextlib.redirect_stdout(io.StringIO()):
+            folder=self.prepare(tmp,cfg);source,manifest,_=model.load_run(folder)
+            for index in range(4):
+                manifest['batches'][index].update(status='submitted',job_id=f'existing-{index}')
+            manifest['batches'][1]['collection_error']={'runtime_status':'ERROR','message':'keep failed ID'}
+            manifest['batches'][2].update(status='collected',result_file='counts/existing.json')
+            originals=json.loads(json.dumps(manifest['batches'][:4]))
+            model.store.atomic_json(folder/'manifest.json',manifest)
+            frozen={name:(folder/name).read_bytes() for name in ('source.json','paths.npz')}
+            with patch.object(run,'collect_jobs',side_effect=AssertionError('must not collect')):
+                saved=submit_remaining.submit_remaining(folder,backend=b,service=service,
+                    sampler_factory=factory,batch_factory=Mock(side_effect=remotes),jobs_per_batch=4)
+            self.assertEqual(saved['batches'][:4],originals)
+            self.assertEqual(events,['submit-4','submit-5','submit-6','submit-7','close-0','submit-8','close-1'])
+            self.assertEqual([g['job_indices'] for g in saved['runtime_batches']],[[4,5,6,7],[8]])
+            self.assertEqual(saved['submission_only_passes'][0]['job_indices'],[4,5,6,7,8])
+            self.assertEqual(saved['submission_only_passes'][0]['status'],'submitted')
+            for index in range(4,9):
+                self.assertEqual(saved['batches'][index]['job_id'],f'new-job-{index}')
+                self.assertEqual(saved['batches'][index]['status'],'submitted')
+                jobs[index].result.assert_not_called()
+            for name,original in frozen.items():self.assertEqual((folder/name).read_bytes(),original)
+            run.audit_execution_code(source);service.job.assert_not_called()
+            manifest_before=(folder/'manifest.json').read_bytes()
+            with patch.object(run.original_hardware,'make_service',side_effect=AssertionError('no new jobs')):
+                again=submit_remaining.submit_remaining(folder)
+            self.assertEqual(again,saved);self.assertEqual((folder/'manifest.json').read_bytes(),manifest_before)
+
+    def test_submit_remaining_limits_new_jobs_independently_of_queued_jobs(self):
+        cfg=config();b=backend();cfg['hardware']['backend']=b.name
+        remote=Mock();remote.session_id='limited';job=Mock();job.job_id.return_value='new-one'
+        sampler=Mock();sampler.run.return_value=job
+        with tempfile.TemporaryDirectory() as tmp,contextlib.redirect_stdout(io.StringIO()):
+            folder=self.prepare(tmp,cfg);_,manifest,_=model.load_run(folder)
+            manifest['batches'][0].update(status='submitted',job_id='already-queued')
+            model.store.atomic_json(folder/'manifest.json',manifest)
+            saved=submit_remaining.submit_remaining(folder,backend=b,sampler_factory=Mock(return_value=sampler),
+                batch_factory=Mock(return_value=remote),max_jobs=1)
+            self.assertEqual(saved['batches'][0]['job_id'],'already-queued')
+            self.assertEqual(saved['submission_only_passes'][0]['job_indices'],[1])
+            self.assertEqual(saved['batches'][1]['job_id'],'new-one')
+            job.result.assert_not_called()
+
+    def test_submit_remaining_partial_submission_retains_id_and_guards_ambiguity(self):
+        cfg=config();b=backend();cfg['hardware']['backend']=b.name
+        remote=Mock();remote.session_id='interrupted-submit';job=Mock();job.job_id.return_value='saved-before-interrupt'
+        first=Mock();first.run.return_value=job;second=Mock();second.run.side_effect=KeyboardInterrupt()
+        with tempfile.TemporaryDirectory() as tmp,contextlib.redirect_stdout(io.StringIO()):
+            folder=self.prepare(tmp,cfg)
+            with self.assertRaises(KeyboardInterrupt):
+                submit_remaining.submit_remaining(folder,backend=b,sampler_factory=Mock(side_effect=[first,second]),
+                    batch_factory=Mock(return_value=remote))
+            _,saved,_=model.load_run(folder)
+            self.assertEqual(saved['batches'][0]['job_id'],'saved-before-interrupt')
+            self.assertEqual(saved['batches'][1]['status'],'submitting')
+            self.assertEqual(saved['submission_only_passes'][0]['status'],'interrupted')
+            remote.close.assert_called_once();job.result.assert_not_called()
+            with patch.object(run.original_hardware,'make_service',side_effect=AssertionError('must fail offline')):
+                with self.assertRaisesRegex(ValueError,'No automatic resubmission'):
+                    submit_remaining.submit_remaining(folder)
+
+    def test_submit_remaining_uses_original_runner_lock_and_integrity_check(self):
+        with tempfile.TemporaryDirectory() as tmp,contextlib.redirect_stdout(io.StringIO()):
+            folder=self.prepare(tmp,config());original=(folder/'manifest.json').read_bytes()
+            with run.execution_lock(folder/'execution.lock'):
+                with self.assertRaises(OSError):submit_remaining.submit_remaining(folder)
+            with patch.object(run,'audit_execution_code',side_effect=ValueError('frozen code changed')):
+                with patch.object(run.original_hardware,'make_service',side_effect=AssertionError('must fail offline')):
+                    with self.assertRaisesRegex(ValueError,'frozen code changed'):
+                        submit_remaining.submit_remaining(folder)
+            self.assertEqual((folder/'manifest.json').read_bytes(),original)
+
+    def test_submit_remaining_results_collected_by_original_runner(self):
+        cfg=config();b=backend();cfg['hardware']['backend']=b.name
+        remote=Mock();remote.session_id='submit-then-collect';jobs={}
+        def factory(**kwargs):
+            index=len(jobs);job=Mock();job.job_id.return_value=f'waiting-{index}'
+            job.result.return_value=runtime_result(model.records(cfg,model.batches(cfg)[index]))
+            jobs[f'waiting-{index}']=job;sampler=Mock();sampler.run.return_value=job;return sampler
+        with tempfile.TemporaryDirectory() as tmp,contextlib.redirect_stdout(io.StringIO()):
+            folder=self.prepare(tmp,cfg)
+            submit_remaining.submit_remaining(folder,backend=b,sampler_factory=factory,
+                batch_factory=Mock(return_value=remote))
+            for job in jobs.values():job.result.assert_not_called()
+            service=Mock();service.job.side_effect=jobs.__getitem__
+            forbidden=Mock(side_effect=AssertionError('collection must not submit'))
+            saved=run.execute(folder,service=service,collect_only=True,sampler_factory=forbidden,batch_factory=forbidden)
+            self.assertEqual(saved['status'],'collected');self.assertEqual(service.job.call_count,2)
+            self.assertTrue(all(b['status']=='collected' for b in saved['batches']))
+            self.assertTrue(all((folder/b['result_file']).exists() for b in saved['batches']))
+            for job in jobs.values():job.result.assert_called_once()
+            forbidden.assert_not_called()
 
 
 if __name__=='__main__':unittest.main()

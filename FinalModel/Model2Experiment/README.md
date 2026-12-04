@@ -139,6 +139,39 @@ A confirmed remote ERROR/CANCELLED job can be replaced only when explicitly
 selected with `--retry-failed-job INDEX`. Its previous ID remains in the
 manifest; replacement shots are additional to the workload above.
 
+### Submit remaining jobs while earlier jobs are pending
+
+The ordinary runner collects saved job IDs before submitting its next window.
+To queue the remaining jobs immediately, stop that local runner with Ctrl+C
+and wait for its prompt. Submitted IBM jobs continue independently. Then run:
+
+```powershell
+python .\FinalModel\Model2Experiment\submit_remaining.py `
+  --run .\FinalModel\Model2Experiment\hardware_runs\model2_population_R65536_S4_P1024_20261121 `
+  --jobs-per-batch 4
+```
+
+This separate command uses the original run lock, frozen-code audit, target
+checks, compiler and submission functions. It selects only `not_submitted`
+jobs without saved IDs. Existing IDs and collected counts are preserved,
+including queued jobs and recorded errors. It never requests job results or
+authorizes a replacement. It records IDs after every submission, closes each
+new Runtime batch, and proceeds to the next group without waiting for results.
+The helper's hash and submission selection are recorded in the manifest.
+
+With jobs 0--54 collected and 55--58 already submitted, this selects jobs
+59--63: four jobs in one new Runtime batch, then one in another. Compilation
+and upload still take place locally before all selected jobs have been queued.
+Submitting more jobs does not diagnose or resolve a pending-queue delay.
+`--max-jobs N` limits the number of new jobs submitted by this command;
+already submitted jobs do not count toward that limit. Repeating the command
+skips every saved ID. An interrupted submission without an ID still requires
+reconciliation on IBM before resuming.
+
+Use the ordinary runner's `--collect-only` command above to retrieve results
+later. Do not run two local submission or collection commands simultaneously
+against the same run directory. No experiment input needs to be regenerated.
+
 Once all jobs are collected, analysis runs automatically. It can also be
 rerun using `run.py analyze --run RUN_DIRECTORY`. Output contains populations,
 pointwise bootstrap intervals, raw/twirled/ZNE and SPAM-corrected profiles,
