@@ -11,7 +11,7 @@ from unittest.mock import Mock,patch
 import numpy as np
 from qiskit.providers.fake_provider import GenericBackendV2
 from qiskit.quantum_info import DensityMatrix,Kraus
-from FinalModel.Model2Experiment import model,circuits,analysis,run,packing,submit_remaining
+from FinalModel.Model2Experiment import model,circuits,analysis,run,packing,submit_remaining,duplicate_pending
 
 
 def config():
@@ -329,6 +329,171 @@ class Model2HardwareTests(unittest.TestCase):
             self.assertTrue(all((folder/b['result_file']).exists() for b in saved['batches']))
             for job in jobs.values():job.result.assert_called_once()
             forbidden.assert_not_called()
+
+    def duplicate_parent(self,tmp):
+        cfg=config();cfg['sampling']['trajectories']=6;b=backend();cfg['hardware']['backend']=b.name
+        folder=self.prepare(tmp,cfg);source,manifest,data=model.load_run(folder)
+        metadata=model.store.capture_snapshot(b,folder/'live_target')
+        for batch in manifest['batches']:
+            _,rows=circuits.compile_batch(folder/'native',source,data,batch,b.target,metadata)
+            batch.update(status='submitted',job_id=f"original-{batch['index']}",
+                runtime_batch_id='original-runtime-batch',execution_mode='batch',
+                records_file=f"native/batch_{batch['index']:05d}.json")
+            if batch['index']==0:
+                job=Mock();job.result.return_value=runtime_result(rows)
+                run.collect_job(folder,source,manifest,batch,job)
+        manifest['runtime_batches']=[dict(runtime_batch_id='original-runtime-batch',
+            job_indices=[0,1,2],status='closed')]
+        manifest['submission_only_passes']=[{'parent_history':'preserve'}]
+        model.store.atomic_json(folder/'manifest.json',manifest)
+        with run.execution_lock(folder/'execution.lock'):pass
+        return folder,cfg,b
+
+    def test_duplicate_run_preserves_parent_inputs_results_and_pending_ids(self):
+        with tempfile.TemporaryDirectory() as tmp,contextlib.redirect_stdout(io.StringIO()):
+            parent,cfg,_=self.duplicate_parent(tmp)
+            before={p.relative_to(parent):p.read_bytes() for p in parent.rglob('*') if p.is_file()}
+            output=Path(tmp)/'duplicates'
+            with patch.object(run.original_hardware,'make_service',side_effect=AssertionError('offline only')):
+                duplicate_pending.prepare_duplicates(parent,output)
+            source,manifest,_=model.load_run(output);run.audit_execution_code(source)
+            for name in ('source.json','paths.npz'):
+                self.assertEqual((parent/name).read_bytes(),(output/name).read_bytes())
+            self.assertEqual(manifest['batches'][0]['status'],'collected')
+            self.assertEqual(manifest['batches'][0]['job_id'],'original-0')
+            self.assertEqual(manifest['runtime_batches'],[])
+            self.assertEqual(manifest['submission_only_passes'],[])
+            self.assertEqual(manifest['duplicate_run']['inherited_collected_jobs'],[0])
+            self.assertEqual(manifest['duplicate_run']['additional_jobs'],2)
+            self.assertEqual(manifest['duplicate_run']['additional_circuits'],82)
+            self.assertEqual(manifest['duplicate_run']['additional_shots'],256)
+            self.assertEqual((output/'parent_manifest.json').read_bytes(),before[Path('manifest.json')])
+            for index in (1,2):
+                row=manifest['batches'][index]
+                self.assertEqual(row['status'],'not_submitted');self.assertIsNone(row['job_id'])
+                self.assertEqual(row['duplicate_of']['job_id'],f'original-{index}')
+                self.assertNotIn('runtime_batch_id',row)
+                cache=Path('native')/f'batch_{index:05d}.qpy.gz'
+                self.assertEqual((parent/cache).read_bytes(),(output/cache).read_bytes())
+            self.assertEqual({p.relative_to(parent):p.read_bytes() for p in parent.rglob('*') if p.is_file()},before)
+            # Removing the parent's cache cannot remove the duplicate's cache.
+            cache=Path('native/batch_00001.qpy.gz');(parent/cache).unlink()
+            self.assertEqual((output/cache).read_bytes(),before[cache])
+
+    def test_duplicate_cached_circuits_submit_collect_and_analyze_without_recompilation(self):
+        with tempfile.TemporaryDirectory() as tmp,contextlib.redirect_stdout(io.StringIO()):
+            parent,cfg,b=self.duplicate_parent(tmp);original=(parent/'manifest.json').read_bytes()
+            output=duplicate_pending.prepare_duplicates(parent,Path(tmp)/'duplicates')
+            remote=Mock();remote.session_id='duplicate-runtime-batch';jobs={}
+            def factory(**kwargs):
+                index=1+len(jobs);job=Mock();job.job_id.return_value=f'duplicate-{index}'
+                job.result.return_value=runtime_result(model.records(cfg,model.batches(cfg)[index]))
+                jobs[f'duplicate-{index}']=job;sampler=Mock();sampler.run.return_value=job;return sampler
+            service=Mock();service.job.side_effect=AssertionError('must not touch original jobs')
+            with patch.object(circuits,'compile_group',side_effect=AssertionError('must reuse exact cache')):
+                saved=submit_remaining.submit_remaining(output,backend=b,service=service,
+                    sampler_factory=factory,batch_factory=Mock(return_value=remote),jobs_per_batch=4)
+            self.assertEqual(saved['runtime_batches'][0]['job_indices'],[1,2])
+            service.job.assert_not_called()
+            for job in jobs.values():job.result.assert_not_called();job.cancel.assert_not_called()
+            self.assertEqual((parent/'manifest.json').read_bytes(),original)
+            service.job.side_effect=jobs.__getitem__
+            collected=run.execute(output,service=service,collect_only=True)
+            self.assertEqual(collected['status'],'collected')
+            report=analysis.analyze(output)
+            self.assertEqual(report['workload']['paths'],6)
+            self.assertEqual(len(report['batch_receipts']),3)
+            self.assertEqual(collected['batches'][0]['job_id'],'original-0')
+            self.assertEqual(collected['batches'][1]['job_id'],'duplicate-1')
+            self.assertEqual((parent/'manifest.json').read_bytes(),original)
+            self.assertTrue((parent/'native/batch_00001.qpy.gz').exists())
+
+    def test_duplicate_preparation_supports_copy_fallback_and_windows_record_paths(self):
+        with tempfile.TemporaryDirectory() as tmp,contextlib.redirect_stdout(io.StringIO()):
+            parent,_,_=self.duplicate_parent(tmp);_,manifest,_=model.load_run(parent)
+            for row in manifest['batches']:
+                row['records_file']=row['records_file'].replace('/','\\')
+                if row.get('result_file'):row['result_file']=row['result_file'].replace('/','\\')
+            model.store.atomic_json(parent/'manifest.json',manifest)
+            with patch.object(duplicate_pending.os,'link',side_effect=OSError('hard links unavailable')):
+                output=duplicate_pending.prepare_duplicates(parent,Path(tmp)/'duplicates')
+            _,saved,_=model.load_run(output)
+            self.assertEqual(saved['batches'][0]['result_file'],'counts/batch_00000.json')
+            self.assertEqual(saved['batches'][1]['records_file'],'native/batch_00001.json')
+            self.assertEqual((parent/'paths.npz').read_bytes(),(output/'paths.npz').read_bytes())
+
+    def test_duplicate_preparation_rejects_missing_or_corrupt_cache_before_output(self):
+        for corrupt in (False,True):
+            with tempfile.TemporaryDirectory() as tmp,contextlib.redirect_stdout(io.StringIO()):
+                parent,_,_=self.duplicate_parent(tmp);cache=parent/'native/batch_00001.qpy.gz'
+                if corrupt:cache.write_bytes(cache.read_bytes()+b'corruption')
+                else:cache.unlink()
+                output=Path(tmp)/'duplicates'
+                with self.assertRaisesRegex(ValueError,'provenance changed|Missing compiled cache'):
+                    duplicate_pending.prepare_duplicates(parent,output)
+                self.assertFalse(output.exists())
+
+    def test_duplicate_preparation_refuses_existing_nested_or_ambiguous_runs(self):
+        with tempfile.TemporaryDirectory() as tmp,contextlib.redirect_stdout(io.StringIO()):
+            parent,_,_=self.duplicate_parent(tmp)
+            with self.assertRaisesRegex(ValueError,'separate'):
+                duplicate_pending.prepare_duplicates(parent,parent/'nested')
+            existing=Path(tmp)/'existing';existing.mkdir()
+            with self.assertRaisesRegex(ValueError,'already exists'):
+                duplicate_pending.prepare_duplicates(parent,existing)
+            _,manifest,_=model.load_run(parent)
+            manifest['batches'][1].update(status='submitting',job_id=None)
+            model.store.atomic_json(parent/'manifest.json',manifest)
+            with self.assertRaisesRegex(ValueError,'reconcile unsubmitted or ambiguous'):
+                duplicate_pending.prepare_duplicates(parent,Path(tmp)/'duplicates')
+
+    def test_duplicate_preparation_cleans_failed_output_and_uses_original_lock(self):
+        with tempfile.TemporaryDirectory() as tmp,contextlib.redirect_stdout(io.StringIO()):
+            parent,_,_=self.duplicate_parent(tmp);output=Path(tmp)/'duplicates'
+            original=(parent/'manifest.json').read_bytes()
+            with run.execution_lock(parent/'execution.lock'):
+                with self.assertRaises(OSError):duplicate_pending.prepare_duplicates(parent,output)
+            result=parent/'counts/batch_00000.json';payload=json.loads(result.read_text())
+            payload['job_id']='wrong-collected-id'
+            payload=model.store.sealed({k:v for k,v in payload.items() if k!='sha256'})
+            model.store.atomic_json(result,payload)
+            with self.assertRaisesRegex(ValueError,'provenance changed'):
+                duplicate_pending.prepare_duplicates(parent,output)
+            self.assertFalse(output.exists());self.assertEqual((parent/'manifest.json').read_bytes(),original)
+
+    def test_duplicate_one_exact_job_preserves_other_submitted_jobs_and_reuses_only_selected_cache(self):
+        with tempfile.TemporaryDirectory() as tmp,contextlib.redirect_stdout(io.StringIO()):
+            parent,_,b=self.duplicate_parent(tmp);original=(parent/'manifest.json').read_bytes()
+            # An unselected job's QPY is not needed to submit the selected job.
+            (parent/'native/batch_00001.qpy.gz').unlink()
+            output=duplicate_pending.prepare_duplicates(parent,Path(tmp)/'one-job',job_indices=[2])
+            _,manifest,_=model.load_run(output)
+            self.assertEqual(manifest['duplicate_run']['additional_jobs'],1)
+            self.assertEqual(manifest['duplicate_run']['additional_circuits'],41)
+            self.assertEqual(manifest['duplicate_run']['additional_shots'],128)
+            self.assertEqual(manifest['duplicate_run']['retained_submitted_jobs'],[{'index':1,'job_id':'original-1'}])
+            self.assertEqual(manifest['batches'][1]['status'],'submitted')
+            self.assertEqual(manifest['batches'][1]['job_id'],'original-1')
+            self.assertEqual(manifest['batches'][2]['status'],'not_submitted')
+            remote=Mock();remote.session_id='one-job-group';job=Mock();job.job_id.return_value='new-last-job'
+            sampler=Mock();sampler.run.return_value=job;factory=Mock(return_value=sampler)
+            with patch.object(circuits,'compile_group',side_effect=AssertionError('must reuse cache')):
+                saved=submit_remaining.submit_remaining(output,backend=b,sampler_factory=factory,
+                    batch_factory=Mock(return_value=remote),jobs_per_batch=1,max_jobs=1)
+            factory.assert_called_once();sampler.run.assert_called_once();job.result.assert_not_called()
+            self.assertEqual(saved['runtime_batches'][0]['job_indices'],[2])
+            self.assertEqual(saved['batches'][1]['job_id'],'original-1')
+            self.assertEqual(saved['batches'][2]['job_id'],'new-last-job')
+            self.assertEqual((parent/'manifest.json').read_bytes(),original)
+
+    def test_duplicate_exact_job_rejects_collected_or_missing_indices(self):
+        with tempfile.TemporaryDirectory() as tmp,contextlib.redirect_stdout(io.StringIO()):
+            parent,_,_=self.duplicate_parent(tmp)
+            for selected in ([0],[99]):
+                output=Path(tmp)/f'refused-{selected[0]}'
+                with self.assertRaisesRegex(ValueError,'missing or already collected'):
+                    duplicate_pending.prepare_duplicates(parent,output,job_indices=selected)
+                self.assertFalse(output.exists())
 
 
 if __name__=='__main__':unittest.main()

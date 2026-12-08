@@ -82,7 +82,8 @@ hardware uncertainty must still be assessed from the collected counts.
 The new input copies `paths.npz` byte for byte from the wholly unsubmitted
 192-path input. The old input and ZIP are retained. Submitted runs cannot be
 repacked. See [Packing.md](Packing.md) for instruction-load and memory checks
-and [Usage.md](Usage.md) for the conditional 11--13.4 RU estimate.
+and [Usage.md](Usage.md) for observed hardware charges and the original
+offline planning estimate.
 
 The ideal Aer check passed the 0.02 population-target tolerance and 0.004
 statistical allowance in three specified replays. This does not certify the
@@ -171,6 +172,69 @@ reconciliation on IBM before resuming.
 Use the ordinary runner's `--collect-only` command above to retrieve results
 later. Do not run two local submission or collection commands simultaneously
 against the same run directory. No experiment input needs to be regenerated.
+
+### Create an explicit duplicate submission without canceling originals
+
+`--retry-failed-job` replaces only remotely confirmed ERROR/CANCELLED jobs.
+`submit_remaining.py` preserves every saved ID, so it cannot duplicate queued
+jobs in the original directory. To deliberately submit new copies, use a
+separate run. Stop any local runner first; original IBM jobs continue.
+
+Run this on the Windows machine that holds the native QPY caches:
+
+```powershell
+$originalRun = ".\FinalModel\Model2Experiment\hardware_runs\model2_population_R65536_S4_P1024_20261121"
+$duplicateRun = ".\FinalModel\Model2Experiment\hardware_runs\model2_population_duplicate_pending_20261208"
+
+python .\FinalModel\Model2Experiment\duplicate_pending.py --run $originalRun --output $duplicateRun
+
+if ($LASTEXITCODE -eq 0) {
+    python .\FinalModel\Model2Experiment\submit_remaining.py --run $duplicateRun --jobs-per-batch 4
+}
+```
+
+Preparation is offline. It audits the frozen code and input, authenticates the
+pending jobs' exact QPY caches, inherits all collected results, and gives only
+the uncollected submitted jobs fresh local submission slots. It records their
+original IDs and saves an independent `parent_manifest.json`. The original
+manifest and remote jobs are preserved. The frozen source, paths, job
+membership, shot counts, mitigation seeds and native circuit bytes are reused.
+Immutable caches are hard-linked where possible, with ordinary file copying
+as a fallback. Either run can subsequently remove its own cache path without
+removing the other run's copy.
+
+The December 8 snapshot has 55 collected jobs and nine submitted jobs,
+55--63. The duplicate run therefore inherits those 55 results and submits
+nine jobs in groups of four, four and one. It adds 119,943 PUBs and 258,048
+shots if every duplicate executes. The preparation command does not query
+live job status; an original might complete after the local snapshot. Both
+sets can execute and incur usage. The finalized Model 2 charges observed so
+far are 0.489244 RU/job, giving approximately 4.40 additional RUs for the nine
+copies under the same charging behavior; see [Usage.md](Usage.md).
+
+Existing output directories are refused. To resume an already prepared copy,
+run only `submit_remaining.py --run $duplicateRun --jobs-per-batch 4`; saved
+duplicate IDs are skipped. Collect with `run.py execute --run $duplicateRun
+--collect-only` and analyze with `run.py analyze --run $duplicateRun`. Each
+trajectory appears once in that run's analysis, combining inherited results
+with the new jobs. Do not count both original and duplicate jobs as additional
+independent trajectories.
+
+To duplicate **only job 63**, append `--job 63` to the preparation command
+and choose a fresh output such as `model2_population_duplicate_job63_20261208`.
+Only job 63 receives a new submission slot. Other submitted jobs keep their
+existing IDs, even when their completed results have not yet been collected
+locally. Their native QPY caches are not required to submit job 63. The
+subsequent `submit_remaining.py` command can use `--jobs-per-batch 1
+--max-jobs 1`. Use the same single-job output directory for resumes; do not
+submit from a previously prepared nine-job duplicate directory.
+
+This is an explicit submission test, not a demonstrated remedy for queue
+delays. IBM's [fair-share scheduler](https://quantum.cloud.ibm.com/docs/en/ibm-quantum-platform/fair-share-scheduler)
+uses instance-level usage and allocation, and selects the oldest workload
+within a selected instance. New copies in the same instance do not acquire a
+better fair-share ratio. Reusing QPY avoids transpilation, while circuit
+loading, serialization and upload still take time.
 
 Once all jobs are collected, analysis runs automatically. It can also be
 rerun using `run.py analyze --run RUN_DIRECTORY`. Output contains populations,

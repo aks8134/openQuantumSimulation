@@ -1,9 +1,35 @@
-# Estimated RU usage: optimized Model 2 populations
+# Observed RU usage and original Model 2 planning
+
+## Observed hardware charges: December 8 snapshot
+
+The saved run has 55 collected jobs. Of those, 54 have finalized usage records
+and all report **0.489244 RU/job**. The remaining collected job reports the same
+value with billing status still pending. These observed charges supersede the
+original 11--13.4 RU offline estimate below.
+
+| Scope | RUs at the observed finalized per-job charge |
+|---|---:|
+| One successful job | 0.489244 |
+| Nine original pending jobs, if executed | 4.403196 |
+| Nine explicit duplicate jobs, if executed | 4.403196 additional |
+| Both nine-job sets | 8.806392 |
+| Full original 64-job preparation | 31.311616 |
+
+Only the per-job charge above is measured. Projected totals assume the same
+future charge and exclude any charges from failed/canceled attempts or other
+instance users. The cause of the difference from the offline estimate has not
+been established. Use the observed hardware charge when budgeting a duplicate
+submission; it remains a projection, not a guaranteed upper bound.
+
+The source of these figures is the per-job `job_metrics.usage` in the saved
+[manifest](hardware_runs/model2_population_R65536_S4_P1024_20261121/manifest.json).
+
+## Original offline planning estimate (superseded)
 
 The recommended input keeps **23 steps, R=65,536, S=4, Z populations only**,
 with **1,024 paths/job, 64 jobs and two jobs per Runtime batch**.
 
-**Estimate: about 11 RUs with one controller sub-job per submitted job, or
+**Original estimate: about 11 RUs with one controller sub-job per submitted job, or
 13.4 RUs with two. Allow about 15 RUs for planning; this is not a hard cap.**
 
 | Component | Original 192-path plan | Optimized 1,024-path plan |
