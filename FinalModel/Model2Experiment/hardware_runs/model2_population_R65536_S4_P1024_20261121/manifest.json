@@ -59591,7 +59591,7 @@
         22018,
         60086
       ],
-      "status": "submitted",
+      "status": "collected",
       "records_file": "native/batch_00055.json",
       "previous_attempts": [
         {
@@ -59611,7 +59611,36 @@
       ],
       "job_id": "dc8pasuuqakc73dqpntg",
       "execution_mode": "batch",
-      "runtime_batch_id": "b2cab937-dd30-4a62-baad-6a8bcff494dd"
+      "runtime_batch_id": "b2cab937-dd30-4a62-baad-6a8bcff494dd",
+      "result_file": "counts\\batch_00055.json",
+      "result_sha256": "b30ae1c8757b18e1daf496470bfd8e4794581e33e52d240ecb749687ec0b7465",
+      "job_metrics": {
+        "caller": "qiskit_ibm_runtime~sampler.py",
+        "qiskit_version": "qiskit_ibm_runtime-0.49.0,qiskit-2.5.2*,qiskit_aer-0.17.2",
+        "timestamps": {
+          "created": "2026-12-03T16:14:46.021567Z",
+          "finished": "2026-12-08T07:36:28.451257Z",
+          "running": "2026-12-08T07:13:43.511832Z"
+        },
+        "usage": {
+          "qpu_charge_time_seconds": 30,
+          "value": 0.489244,
+          "unit": "resource_units",
+          "status": "complete",
+          "details": [
+            {
+              "value": 0.489244,
+              "unit": "resource_units",
+              "metric": {
+                "id": "caffe3ca-729c-5750-8777-df63bbf8bfd9",
+                "value": 30
+              }
+            }
+          ]
+        },
+        "circuits_execution_time_ns": 596972288
+      },
+      "native_qpy_retained": false
     },
     {
       "index": 56,
@@ -60641,7 +60670,7 @@
         9790,
         23566
       ],
-      "status": "submitted",
+      "status": "collected",
       "records_file": "native/batch_00056.json",
       "previous_attempts": [
         {
@@ -60661,7 +60690,36 @@
       ],
       "job_id": "dc8pe7niuias73adprog",
       "execution_mode": "batch",
-      "runtime_batch_id": "b2cab937-dd30-4a62-baad-6a8bcff494dd"
+      "runtime_batch_id": "b2cab937-dd30-4a62-baad-6a8bcff494dd",
+      "result_file": "counts\\batch_00056.json",
+      "result_sha256": "909288dd08364ee639a9862a6d8a10b7c9780965b6b6d3922bc330f1f8a464b5",
+      "job_metrics": {
+        "caller": "qiskit_ibm_runtime~sampler.py",
+        "qiskit_version": "qiskit_ibm_runtime-0.49.0,qiskit-2.5.2*,qiskit_aer-0.17.2",
+        "timestamps": {
+          "created": "2026-12-03T16:21:54.175603Z",
+          "finished": "2026-12-08T07:36:03.952281Z",
+          "running": "2026-12-08T07:13:44.157039Z"
+        },
+        "usage": {
+          "qpu_charge_time_seconds": 30,
+          "value": 0.489244,
+          "unit": "resource_units",
+          "status": "complete",
+          "details": [
+            {
+              "value": 0.489244,
+              "unit": "resource_units",
+              "metric": {
+                "id": "caffe3ca-729c-5750-8777-df63bbf8bfd9",
+                "value": 30
+              }
+            }
+          ]
+        },
+        "circuits_execution_time_ns": 596913152
+      },
+      "native_qpy_retained": false
     },
     {
       "index": 57,
@@ -61691,7 +61749,7 @@
         20275,
         61829
       ],
-      "status": "submitted",
+      "status": "collected",
       "records_file": "native/batch_00057.json",
       "previous_attempts": [
         {
@@ -61711,7 +61769,36 @@
       ],
       "job_id": "dc8phuc4hfqc73ciu6s0",
       "execution_mode": "batch",
-      "runtime_batch_id": "b2cab937-dd30-4a62-baad-6a8bcff494dd"
+      "runtime_batch_id": "b2cab937-dd30-4a62-baad-6a8bcff494dd",
+      "result_file": "counts\\batch_00057.json",
+      "result_sha256": "c618abedc956462db149ef801cc7a3eee7988d7dc4308d5846cae79e10e9f5cf",
+      "job_metrics": {
+        "caller": "qiskit_ibm_runtime~sampler.py",
+        "qiskit_version": "qiskit_ibm_runtime-0.49.0,qiskit-2.5.2*,qiskit_aer-0.17.2",
+        "timestamps": {
+          "created": "2026-12-03T16:29:48.612805Z",
+          "finished": "2026-12-08T07:36:42.902753Z",
+          "running": "2026-12-08T07:13:44.905844Z"
+        },
+        "usage": {
+          "qpu_charge_time_seconds": 30,
+          "value": 0.489244,
+          "unit": "resource_units",
+          "status": "complete",
+          "details": [
+            {
+              "value": 0.489244,
+              "unit": "resource_units",
+              "metric": {
+                "id": "caffe3ca-729c-5750-8777-df63bbf8bfd9",
+                "value": 30
+              }
+            }
+          ]
+        },
+        "circuits_execution_time_ns": 596954624
+      },
+      "native_qpy_retained": false
     },
     {
       "index": 58,
@@ -62741,7 +62828,7 @@
         21567,
         35480
       ],
-      "status": "submitted",
+      "status": "collected",
       "records_file": "native/batch_00058.json",
       "previous_attempts": [
         {
@@ -62761,7 +62848,36 @@
       ],
       "job_id": "dc8plm4u51gc73d3mbt0",
       "execution_mode": "batch",
-      "runtime_batch_id": "b2cab937-dd30-4a62-baad-6a8bcff494dd"
+      "runtime_batch_id": "b2cab937-dd30-4a62-baad-6a8bcff494dd",
+      "result_file": "counts\\batch_00058.json",
+      "result_sha256": "30461f0ee9263551f4b265a97a146d9259e0a88b5283a99e5c5ddd7c571d0d8b",
+      "job_metrics": {
+        "caller": "qiskit_ibm_runtime~sampler.py",
+        "qiskit_version": "qiskit_ibm_runtime-0.49.0,qiskit-2.5.2*,qiskit_aer-0.17.2",
+        "timestamps": {
+          "created": "2026-12-03T16:37:48.779642Z",
+          "finished": "2026-12-08T07:36:43.413997Z",
+          "running": "2026-12-08T07:13:45.767341Z"
+        },
+        "usage": {
+          "qpu_charge_time_seconds": 30,
+          "value": 0.489244,
+          "unit": "resource_units",
+          "status": "complete",
+          "details": [
+            {
+              "value": 0.489244,
+              "unit": "resource_units",
+              "metric": {
+                "id": "caffe3ca-729c-5750-8777-df63bbf8bfd9",
+                "value": 30
+              }
+            }
+          ]
+        },
+        "circuits_execution_time_ns": 596954880
+      },
+      "native_qpy_retained": false
     },
     {
       "index": 59,
@@ -63791,11 +63907,40 @@
         34599,
         7520
       ],
-      "status": "submitted",
+      "status": "collected",
       "job_id": "dc9jdni47qes73bjobgg",
       "records_file": "native/batch_00059.json",
       "execution_mode": "batch",
-      "runtime_batch_id": "a7bddd5e-afc4-43b4-a4a7-2dedd45299ed"
+      "runtime_batch_id": "a7bddd5e-afc4-43b4-a4a7-2dedd45299ed",
+      "result_file": "counts\\batch_00059.json",
+      "result_sha256": "e68b35fd87b8eb55ff2469e02c6d9c21288fc002149ccd41df2018c853b53dd8",
+      "job_metrics": {
+        "caller": "qiskit_ibm_runtime~sampler.py",
+        "qiskit_version": "qiskit_ibm_runtime-0.49.0,qiskit-2.5.2*,qiskit_aer-0.17.2",
+        "timestamps": {
+          "created": "2026-12-04T21:55:45.681281Z",
+          "finished": "2026-12-08T08:14:47.582764Z",
+          "running": "2026-12-08T07:49:33.782414Z"
+        },
+        "usage": {
+          "qpu_charge_time_seconds": 30,
+          "value": 0.489244,
+          "unit": "resource_units",
+          "status": "complete",
+          "details": [
+            {
+              "value": 0.489244,
+              "unit": "resource_units",
+              "metric": {
+                "id": "caffe3ca-729c-5750-8777-df63bbf8bfd9",
+                "value": 30
+              }
+            }
+          ]
+        },
+        "circuits_execution_time_ns": 596712192
+      },
+      "native_qpy_retained": false
     },
     {
       "index": 60,
@@ -64825,11 +64970,40 @@
         27655,
         63723
       ],
-      "status": "submitted",
+      "status": "collected",
       "job_id": "dc9jhgg6hquc73a6614g",
       "records_file": "native/batch_00060.json",
       "execution_mode": "batch",
-      "runtime_batch_id": "a7bddd5e-afc4-43b4-a4a7-2dedd45299ed"
+      "runtime_batch_id": "a7bddd5e-afc4-43b4-a4a7-2dedd45299ed",
+      "result_file": "counts\\batch_00060.json",
+      "result_sha256": "a4aac3901a3dc155642c250674aeaef7b7c2aefd1f4a56ffafe67a60986ab58b",
+      "job_metrics": {
+        "caller": "qiskit_ibm_runtime~sampler.py",
+        "qiskit_version": "qiskit_ibm_runtime-0.49.0,qiskit-2.5.2*,qiskit_aer-0.17.2",
+        "timestamps": {
+          "created": "2026-12-04T22:03:49.809086Z",
+          "finished": "2026-12-08T08:14:41.763666Z",
+          "running": "2026-12-08T07:49:34.043426Z"
+        },
+        "usage": {
+          "qpu_charge_time_seconds": 30,
+          "value": 0.489244,
+          "unit": "resource_units",
+          "status": "complete",
+          "details": [
+            {
+              "value": 0.489244,
+              "unit": "resource_units",
+              "metric": {
+                "id": "caffe3ca-729c-5750-8777-df63bbf8bfd9",
+                "value": 30
+              }
+            }
+          ]
+        },
+        "circuits_execution_time_ns": 597059328
+      },
+      "native_qpy_retained": false
     },
     {
       "index": 61,
@@ -65859,11 +66033,40 @@
         2816,
         33890
       ],
-      "status": "submitted",
+      "status": "collected",
       "job_id": "dc9jl6so36ts73d2q900",
       "records_file": "native/batch_00061.json",
       "execution_mode": "batch",
-      "runtime_batch_id": "a7bddd5e-afc4-43b4-a4a7-2dedd45299ed"
+      "runtime_batch_id": "a7bddd5e-afc4-43b4-a4a7-2dedd45299ed",
+      "result_file": "counts\\batch_00061.json",
+      "result_sha256": "7dd4fc5ff4ca145cec21f96260c3c974346b05bb9008b15b614531d61525e2b2",
+      "job_metrics": {
+        "caller": "qiskit_ibm_runtime~sampler.py",
+        "qiskit_version": "qiskit_ibm_runtime-0.49.0,qiskit-2.5.2*,qiskit_aer-0.17.2",
+        "timestamps": {
+          "created": "2026-12-04T22:11:43.747521Z",
+          "finished": "2026-12-08T08:14:54.767731Z",
+          "running": "2026-12-08T07:49:34.495484Z"
+        },
+        "usage": {
+          "qpu_charge_time_seconds": 30,
+          "value": 0.489244,
+          "unit": "resource_units",
+          "status": "complete",
+          "details": [
+            {
+              "value": 0.489244,
+              "unit": "resource_units",
+              "metric": {
+                "id": "caffe3ca-729c-5750-8777-df63bbf8bfd9",
+                "value": 30
+              }
+            }
+          ]
+        },
+        "circuits_execution_time_ns": 596970496
+      },
+      "native_qpy_retained": false
     },
     {
       "index": 62,
@@ -66893,11 +67096,40 @@
         285,
         5753
       ],
-      "status": "submitted",
+      "status": "collected",
       "job_id": "dc9jp0co36ts73d2qgj0",
       "records_file": "native/batch_00062.json",
       "execution_mode": "batch",
-      "runtime_batch_id": "a7bddd5e-afc4-43b4-a4a7-2dedd45299ed"
+      "runtime_batch_id": "a7bddd5e-afc4-43b4-a4a7-2dedd45299ed",
+      "result_file": "counts\\batch_00062.json",
+      "result_sha256": "8cf92ba6ff6c8b5bfb0e997ca7abac603dcd8aad1b46d137e2cb0106a368d4ef",
+      "job_metrics": {
+        "caller": "qiskit_ibm_runtime~sampler.py",
+        "qiskit_version": "qiskit_ibm_runtime-0.49.0,qiskit-2.5.2*,qiskit_aer-0.17.2",
+        "timestamps": {
+          "created": "2026-12-04T22:19:49.115418Z",
+          "finished": "2026-12-08T08:15:13.572885Z",
+          "running": "2026-12-08T07:49:35.108765Z"
+        },
+        "usage": {
+          "qpu_charge_time_seconds": 30,
+          "value": 0.489244,
+          "unit": "resource_units",
+          "status": "complete",
+          "details": [
+            {
+              "value": 0.489244,
+              "unit": "resource_units",
+              "metric": {
+                "id": "caffe3ca-729c-5750-8777-df63bbf8bfd9",
+                "value": 30
+              }
+            }
+          ]
+        },
+        "circuits_execution_time_ns": 596831488
+      },
+      "native_qpy_retained": false
     },
     {
       "index": 63,
