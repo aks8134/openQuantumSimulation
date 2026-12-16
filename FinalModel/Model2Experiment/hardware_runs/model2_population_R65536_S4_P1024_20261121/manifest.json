@@ -16,7 +16,7 @@
     "total_shots": 1835008,
     "runtime_batches": 32
   },
-  "status": "planned",
+  "status": "collected",
   "batches": [
     {
       "index": 0,
@@ -68159,11 +68159,40 @@
         57556,
         30513
       ],
-      "status": "submitted",
+      "status": "collected",
       "job_id": "dc9k4i86hquc73a675ug",
       "records_file": "native/batch_00063.json",
       "execution_mode": "batch",
-      "runtime_batch_id": "9d13b9e3-6f8d-4d63-b1c9-8dca84c86d31"
+      "runtime_batch_id": "9d13b9e3-6f8d-4d63-b1c9-8dca84c86d31",
+      "result_file": "counts\\batch_00063.json",
+      "result_sha256": "57bf1fd54641aac51c0f76b7f02d921dd5a6744d32ebb400231d886e7e2ee423",
+      "job_metrics": {
+        "caller": "qiskit_ibm_runtime~sampler.py",
+        "qiskit_version": "qiskit_ibm_runtime-0.49.0,qiskit-2.5.2*,qiskit_aer-0.17.2",
+        "timestamps": {
+          "created": "2026-12-04T22:44:29.446733Z",
+          "finished": "2026-12-13T02:06:23.617212Z",
+          "running": "2026-12-13T01:52:18.11344Z"
+        },
+        "usage": {
+          "qpu_charge_time_seconds": 30,
+          "value": 0.489244,
+          "unit": "resource_units",
+          "status": "complete",
+          "details": [
+            {
+              "value": 0.489244,
+              "unit": "resource_units",
+              "metric": {
+                "id": "caffe3ca-729c-5750-8777-df63bbf8bfd9",
+                "value": 30
+              }
+            }
+          ]
+        },
+        "circuits_execution_time_ns": 596841728
+      },
+      "native_qpy_retained": false
     }
   ],
   "runtime_batches": [
